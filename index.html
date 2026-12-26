@@ -141,11 +141,10 @@
 
         async function loadResults() {
             try {
-                // محاولة جلب النتائج المنشورة
+                // جلب النتائج المنشورة فقط (يتوافق مع قواعد الأمان الجديدة)
                 const snapshot = await db.collection('writing_contest_submissions')
                     .where('isPublished', '==', true)
-                    .where('juryTotalScore', '>', 0)
-                    .orderBy('juryTotalScore', 'desc') // ترتيب مبدئي من السيرفر
+                    .orderBy('juryTotalScore', 'desc')
                     .get();
 
                 if (snapshot.empty) {
