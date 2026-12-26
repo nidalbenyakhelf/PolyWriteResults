@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+    <title>النتائج النهائية | PolyWrites</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; --duo-green: #58cc02; --duo-yellow: #ffc800; --duo-purple: #9b59b6; --radius-lg: 16px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Cairo', sans-serif; background: #f9f9f9; color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+        
+        .results-header { text-align: center; margin-bottom: 2rem; max-width: 600px; }
+        .results-header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--duo-green); }
+        .results-header p { color: var(--text-gray); font-size: 1rem; }
+
+        /* فلاتر الفئات */
+        .category-filters { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center; }
+        .cat-btn { padding: 0.6rem 1.2rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
+        .cat-btn.active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
+        .cat-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        /* قائمة النتائج */
+        .results-list { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 1rem; }
+        .result-card { background: white; border-radius: var(--radius-lg); padding: 1.2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.2s; border-right: 4px solid transparent; }
+        .result-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        
+        /* تمييز المراكز الثلاثة الأولى */
+        .result-card.rank-1 { border-right-color: #ffd700; background: linear-gradient(to left, #fffdf0, white); }
+        .result-card.rank-2 { border-right-color: #c0c0c0; }
+        .result-card.rank-3 { border-right-color: #cd7f32; }
+
+        .rank-badge { width: 40px; height: 40px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; color: var(--text-gray); flex-shrink: 0; }
+        .rank-1 .rank-badge { background: #ffd700; color: white; }
+        .rank-2 .rank-badge { background: #c0c0c0; color: white; }
+        .rank-3 .rank-badge { background: #cd7f32; color: white; }
+
+        .card-info { flex: 1; }
+        .participant-name { font-weight: 800; font-size: 1.1rem; margin-bottom: 2px; }
+        .work-title { font-size: 0.9rem; color: var(--text-gray); }
+        
+        .score-badge { background: #f0fff4; color: var(--duo-green); padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 800; font-size: 1.1rem; border: 1px solid #d4edda; }
+
+        /* شاشة الانتظار */
+        .waiting-screen { text-align: center; padding: 4rem 1rem; max-width: 400px; }
+        .waiting-screen h2 { margin-bottom: 1rem; color: var(--text-black); }
+        .spinner { width: 50px; height: 50px; border: 5px solid #f0f0f0; border-top-color: var(--duo-green); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1.5rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loadingScreen" class="waiting-screen">
+        <div class="spinner"></div>
+        <h2>جاري تحميل النتائج...</h2>
+        <p class="text-gray">يرجى الانتظار قليلاً</p>
+    </div>
+
+    <div id="closedScreen" class="waiting-screen" style="display:none;">
+        <h2>⏳ النتائج غير متاحة بعد</h2>
+        <p class="text-gray">لم يقم المشرفون بنشر النتائج النهائية بعد. يرجى العودة لاحقاً.</p>
+    </div>
+
+    <div id="resultsContainer" style="display:none; width:100%; display:flex; flex-direction:column; align-items:center;">
+        <div class="results-header">
+            <h1>🏆 النتائج النهائية</h1>
+            <p>تهانينا لجميع المشاركين على إبداعاتهم المميزة</p>
+        </div>
+
+        <div class="category-filters" id="categoryFilters">
+            <button class="cat-btn active" onclick="filterByCategory('all')">الكل</button>
+            <button class="cat-btn" onclick="filterByCategory('short_story')">📖 قصة قصيرة</button>
+            <button class="cat-btn" onclick="filterByCategory('literary_essay')">✍️ مقال أدبي</button>
+            <button class="cat-btn" onclick="filterByCategory('novel_excerpt')">📚 مقتطف روائي</button>
+        </div>
+
+        <div class="results-list" id="resultsList"></div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1L1QrTipQM8_5C1ZJ6bXlkiNkKY4W7oE",
+            authDomain: "polywrites-89f71.firebaseapp.com",
+            projectId: "polywrites-89f71",
+            storageBucket: "polywrites-89f71.firebasestorage.app",
+            messagingSenderId: "969926361827",
+            appId: "1:969926361827:web:dae84fb683cdc1107cfbd6"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let publishedResults = [];
+        let currentFilter = 'all';
+        const categoryMap = {
+            'short_story': 'قصة قصيرة', 'literary_essay': 'مقال أدبي', 'novel_excerpt': 'مقتطف روائي'
+        };
+
+        async function loadResults() {
+            try {
+                // جلب فقط المشاركات المنشورة والمقيمة
+                const snapshot = await db.collection('writing_contest_submissions')
+                    .where('isPublished', '==', true)
+                    .where('juryTotalScore', '>', 0)
+                    .get();
+
+                if (snapshot.empty) {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                    document.getElementById('closedScreen').style.display = 'block';
+                    return;
+                }
+
+                publishedResults = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // الترتيب التلقائي حسب الدرجة تنازلياً
+                publishedResults.sort((a, b) => b.juryTotalScore - a.juryTotalScore);
+
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('resultsContainer').style.display = 'flex';
+                renderResults();
+            } catch (err) {
+                console.error("Error loading results:", err);
+                document.getElementById('loadingScreen').innerHTML = '<h2>حدث خطأ في تحميل النتائج</h2>';
+            }
+        }
+
+        function renderResults() {
+            const list = document.getElementById('resultsList');
+            let filtered = publishedResults;
+            
+            if (currentFilter !== 'all') {
+                filtered = publishedResults.filter(r => r.categoryType === currentFilter);
+            }
+
+            // إعادة ترتيب الفلتر المحلي
+            filtered.sort((a, b) => b.juryTotalScore - a.juryTotalScore);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div style="text-align:center; padding:2rem; color:#777;">لا توجد نتائج في هذه الفئة.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map((res, index) => {
+                const rank = index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                const catLabel = categoryMap[res.categoryType] || res.categoryType || 'غير محدد';
+                
+                return `
+                <div class="result-card ${rankClass}">
+                    <div class="rank-badge">${rank}</div>
+                    <div class="card-info">
+                        <div class="participant-name">${res.fullName || 'مشارك'}</div>
+                        <div class="work-title">${res.title || 'بدون عنوان'} • ${catLabel}</div>
+                    </div>
+                    <div class="score-badge">${res.juryTotalScore}/20</div>
+                </div>`;
+            }).join('');
+        }
+
+        window.filterByCategory = (type) => {
+            currentFilter = type;
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderResults();
+        };
+
+        // تشغيل التحميل عند فتح الصفحة
+        loadResults();
+    </script>
+</body>
+</html>
