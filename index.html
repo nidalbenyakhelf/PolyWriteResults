@@ -141,10 +141,9 @@
 
         async function loadResults() {
             try {
-                // جلب النتائج المنشورة فقط (يتوافق مع قواعد الأمان الجديدة)
+                // جلب النتائج المنشورة فقط (بدون orderBy لتجنب مشاكل الفهرس)
                 const snapshot = await db.collection('writing_contest_submissions')
                     .where('isPublished', '==', true)
-                    .orderBy('juryTotalScore', 'desc')
                     .get();
 
                 if (snapshot.empty) {
@@ -154,6 +153,9 @@
                 }
 
                 publishedResults = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // الترتيب محلياً لضمان الدقة وتجنب الحاجة لفهرس مركب
+                publishedResults.sort((a, b) => b.juryTotalScore - a.juryTotalScore);
                 
                 document.getElementById('loadingScreen').style.display = 'none';
                 document.getElementById('resultsContainer').style.display = 'flex';
