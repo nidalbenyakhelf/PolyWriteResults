@@ -6,23 +6,35 @@
     <title>النتائج النهائية | PolyWrites</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; --duo-green: #58cc02; --duo-yellow: #ffc800; --duo-purple: #9b59b6; --radius-lg: 16px; }
+        :root { 
+            --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; 
+            --duo-green: #58cc02; --duo-yellow: #ffc800; --duo-purple: #9b59b6; --radius-lg: 16px; 
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background: #f9f9f9; color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
         
         .results-header { text-align: center; margin-bottom: 2rem; max-width: 600px; }
-        .results-header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--duo-green); }
+        .results-header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--duo-green); display: flex; align-items: center; justify-content: center; gap: 10px; }
         .results-header p { color: var(--text-gray); font-size: 1rem; }
 
         /* فلاتر الفئات */
         .category-filters { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center; }
-        .cat-btn { padding: 0.6rem 1.2rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
+        .cat-btn { 
+            padding: 0.6rem 1.2rem; border-radius: 50px; border: 2px solid var(--border-light); 
+            background: white; font-weight: 700; font-size: 0.9rem; cursor: pointer; 
+            transition: 0.2s; display: flex; align-items: center; gap: 6px; color: var(--text-gray);
+        }
+        .cat-btn svg { width: 18px; height: 18px; fill: currentColor; }
         .cat-btn.active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
         .cat-btn:active { transform: translateY(2px); box-shadow: none; }
 
         /* قائمة النتائج */
         .results-list { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 1rem; }
-        .result-card { background: white; border-radius: var(--radius-lg); padding: 1.2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.2s; border-right: 4px solid transparent; }
+        .result-card { 
+            background: white; border-radius: var(--radius-lg); padding: 1.2rem; 
+            display: flex; align-items: center; gap: 1rem; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.2s; border-right: 4px solid transparent; 
+        }
         .result-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
         
         /* تمييز المراكز الثلاثة الأولى */
@@ -30,48 +42,76 @@
         .result-card.rank-2 { border-right-color: #c0c0c0; }
         .result-card.rank-3 { border-right-color: #cd7f32; }
 
-        .rank-badge { width: 40px; height: 40px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; color: var(--text-gray); flex-shrink: 0; }
+        .rank-badge { 
+            width: 40px; height: 40px; border-radius: 50%; background: #f0f0f0; 
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: 800; font-size: 1.1rem; color: var(--text-gray); flex-shrink: 0; 
+        }
         .rank-1 .rank-badge { background: #ffd700; color: white; }
         .rank-2 .rank-badge { background: #c0c0c0; color: white; }
         .rank-3 .rank-badge { background: #cd7f32; color: white; }
 
         .card-info { flex: 1; }
         .participant-name { font-weight: 800; font-size: 1.1rem; margin-bottom: 2px; }
-        .work-title { font-size: 0.9rem; color: var(--text-gray); }
+        .work-title { font-size: 0.9rem; color: var(--text-gray); display: flex; align-items: center; gap: 4px; }
+        .work-title svg { width: 14px; height: 14px; fill: currentColor; opacity: 0.7; }
         
-        .score-badge { background: #f0fff4; color: var(--duo-green); padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 800; font-size: 1.1rem; border: 1px solid #d4edda; }
+        .score-badge { 
+            background: #f0fff4; color: var(--duo-green); padding: 0.4rem 0.8rem; 
+            border-radius: 8px; font-weight: 800; font-size: 1.1rem; border: 1px solid #d4edda; 
+        }
 
-        /* شاشة الانتظار */
-        .waiting-screen { text-align: center; padding: 4rem 1rem; max-width: 400px; }
-        .waiting-screen h2 { margin-bottom: 1rem; color: var(--text-black); }
+        /* شاشة الانتظار والخطأ */
+        .status-screen { text-align: center; padding: 4rem 1rem; max-width: 400px; }
         .spinner { width: 50px; height: 50px; border: 5px solid #f0f0f0; border-top-color: var(--duo-green); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1.5rem; }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
-    <div id="loadingScreen" class="waiting-screen">
+    <div id="loadingScreen" class="status-screen">
         <div class="spinner"></div>
         <h2>جاري تحميل النتائج...</h2>
-        <p class="text-gray">يرجى الانتظار قليلاً</p>
     </div>
 
-    <div id="closedScreen" class="waiting-screen" style="display:none;">
-        <h2>⏳ النتائج غير متاحة بعد</h2>
-        <p class="text-gray">لم يقم المشرفون بنشر النتائج النهائية بعد. يرجى العودة لاحقاً.</p>
+    <div id="errorScreen" class="status-screen" style="display:none;">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#ff4b4b" stroke-width="2" style="margin-bottom:1rem;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <h2>حدث خطأ في تحميل النتائج</h2>
+        <p class="text-gray">يرجى التحقق من الاتصال أو المحاولة لاحقاً.</p>
+    </div>
+
+    <div id="closedScreen" class="status-screen" style="display:none;">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2" style="margin-bottom:1rem;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <h2>النتائج غير متاحة بعد</h2>
+        <p class="text-gray">لم يقم المشرفون بنشر النتائج النهائية بعد.</p>
     </div>
 
     <div id="resultsContainer" style="display:none; width:100%; display:flex; flex-direction:column; align-items:center;">
         <div class="results-header">
-            <h1>🏆 النتائج النهائية</h1>
+            <h1>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8m-4-9v9m0-9a5 5 0 0 1-5-5V3h10v3a5 5 0 0 1-5 5z"/></svg>
+                النتائج النهائية
+            </h1>
             <p>تهانينا لجميع المشاركين على إبداعاتهم المميزة</p>
         </div>
 
         <div class="category-filters" id="categoryFilters">
-            <button class="cat-btn active" onclick="filterByCategory('all')">الكل</button>
-            <button class="cat-btn" onclick="filterByCategory('short_story')">📖 قصة قصيرة</button>
-            <button class="cat-btn" onclick="filterByCategory('literary_essay')">✍️ مقال أدبي</button>
-            <button class="cat-btn" onclick="filterByCategory('novel_excerpt')">📚 مقتطف روائي</button>
+            <button class="cat-btn active" onclick="filterByCategory('all')">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                الكل
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('short_story')">
+                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                قصة قصيرة
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('literary_essay')">
+                <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                مقال أدبي
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('novel_excerpt')">
+                <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                مقتطف روائي
+            </button>
         </div>
 
         <div class="results-list" id="resultsList"></div>
@@ -101,10 +141,11 @@
 
         async function loadResults() {
             try {
-                // جلب فقط المشاركات المنشورة والمقيمة
+                // محاولة جلب النتائج المنشورة
                 const snapshot = await db.collection('writing_contest_submissions')
                     .where('isPublished', '==', true)
                     .where('juryTotalScore', '>', 0)
+                    .orderBy('juryTotalScore', 'desc') // ترتيب مبدئي من السيرفر
                     .get();
 
                 if (snapshot.empty) {
@@ -115,15 +156,13 @@
 
                 publishedResults = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 
-                // الترتيب التلقائي حسب الدرجة تنازلياً
-                publishedResults.sort((a, b) => b.juryTotalScore - a.juryTotalScore);
-
                 document.getElementById('loadingScreen').style.display = 'none';
                 document.getElementById('resultsContainer').style.display = 'flex';
                 renderResults();
             } catch (err) {
                 console.error("Error loading results:", err);
-                document.getElementById('loadingScreen').innerHTML = '<h2>حدث خطأ في تحميل النتائج</h2>';
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('errorScreen').style.display = 'block';
             }
         }
 
@@ -135,11 +174,11 @@
                 filtered = publishedResults.filter(r => r.categoryType === currentFilter);
             }
 
-            // إعادة ترتيب الفلتر المحلي
+            // إعادة الترتيب المحلي لضمان الدقة بعد الفلترة
             filtered.sort((a, b) => b.juryTotalScore - a.juryTotalScore);
 
             if (filtered.length === 0) {
-                list.innerHTML = `<div style="text-align:center; padding:2rem; color:#777;">لا توجد نتائج في هذه الفئة.</div>`;
+                list.innerHTML = `<div style="text-align:center; padding:2rem; color:#777;">لا توجد نتائج في هذه الفئة حالياً.</div>`;
                 return;
             }
 
@@ -148,12 +187,19 @@
                 const rankClass = rank <= 3 ? `rank-${rank}` : '';
                 const catLabel = categoryMap[res.categoryType] || res.categoryType || 'غير محدد';
                 
+                // أيقونة الفئة ديناميكية
+                let catIcon = '';
+                if(res.categoryType === 'short_story') catIcon = '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+                else if(res.categoryType === 'literary_essay') catIcon = '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+                else if(res.categoryType === 'novel_excerpt') catIcon = '<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+                else catIcon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>';
+
                 return `
                 <div class="result-card ${rankClass}">
                     <div class="rank-badge">${rank}</div>
                     <div class="card-info">
                         <div class="participant-name">${res.fullName || 'مشارك'}</div>
-                        <div class="work-title">${res.title || 'بدون عنوان'} • ${catLabel}</div>
+                        <div class="work-title">${catIcon} ${res.title || 'بدون عنوان'} • ${catLabel}</div>
                     </div>
                     <div class="score-badge">${res.juryTotalScore}/20</div>
                 </div>`;
@@ -163,7 +209,7 @@
         window.filterByCategory = (type) => {
             currentFilter = type;
             document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            event.currentTarget.classList.add('active');
             renderResults();
         };
 
